@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrales Directas</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f5132,#198754,#20c997);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:1000px;
+    background:rgba(255,255,255,.15);
+    backdrop-filter:blur(15px);
+    border-radius:25px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+
+h1{
+    color:white;
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.subtitulo{
+    color:white;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.ejemplo{
+    background:rgba(255,255,255,.2);
+    color:white;
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:15px;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    border:none;
+    border-radius:15px;
+    padding:15px;
+    font-size:18px;
+    resize:none;
+}
+
+button{
+    width:100%;
+    margin-top:15px;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(90deg,#00c853,#64dd17);
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.resultado{
+    margin-top:20px;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+}
+
+.paso{
+    margin-top:15px;
+    padding:15px;
+    border-left:6px solid #20c997;
+    background:#f7fff9;
+    border-radius:10px;
+}
+
+h2{
+    color:#198754;
+}
+
+h3{
+    color:#0f5132;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📘 Integrales Directas</h1>
+
+<p class="subtitulo">
+Calculadora de integrales paso a paso
+</p>
+
+<div class="ejemplo">
+Ejemplo: 5x^4 - 3x^2 + 8x - 6
+</div>
+
+<textarea
+id="funcion"
+placeholder="Escribe la función a integrar">
+</textarea>
+
+<button onclick="integrar()">
+∫ Calcular Integral
+</button>
+
+<div class="resultado" id="salida">
+Aquí aparecerá el procedimiento.
+</div>
+
+</div>
+
+<script>
+
+function integrar(){
+
+let expresion =
+document.getElementById("funcion").value;
+
+expresion = expresion.replace(/\s+/g,'');
+
+let terminos =
+expresion.match(/[+-]?[^+-]+/g);
+
+if(!terminos){
+document.getElementById("salida").innerHTML =
+"Ingresa una función válida.";
+return;
+}
+
+let pasos =
+"<h2>Procedimiento Paso a Paso</h2>";
+
+let resultadoFinal = [];
+
+terminos.forEach((termino,i)=>{
+
+if(termino.includes("x^")){
+
+let partes = termino.split("x^");
+
+let coef = partes[0];
+
+if(coef==="" || coef==="+") coef=1;
+if(coef==="-" ) coef=-1;
+
+coef = Number(coef);
+
+let exponente = Number(partes[1]);
+
+let nuevoExp = exponente + 1;
+let nuevoCoef = coef + "/" + nuevoExp;
+
+let resultado =
+"(" + coef + "/" + nuevoExp + ")x^" + nuevoExp;
+
+resultadoFinal.push(resultado);
+
+pasos += `
+<div class="paso">
+<b>Paso ${i+1}</b><br><br>
+
+∫ ${termino} dx<br><br>
+
+Regla aplicada:<br>
+
+∫ axⁿ dx = (a/(n+1))xⁿ⁺¹ + C<br><br>
+
+(${coef}/${nuevoExp})x^${nuevoExp}<br><br>
+
+Resultado:
+<b>${resultado}</b>
+</div>
+`;
+
+}
+
+else if(termino.includes("x")){
+
+let coef = termino.replace("x","");
+
+if(coef==="" || coef==="+") coef=1;
+if(coef==="-" ) coef=-1;
+
+let resultado =
+"(" + coef + "/2)x^2";
+
+resultadoFinal.push(resultado);
+
+pasos += `
+<div class="paso">
+<b>Paso ${i+1}</b><br><br>
+
+∫ ${termino} dx<br><br>
+
+(${coef}/2)x²<br><br>
+
+Resultado:
+<b>${resultado}</b>
+</div>
+`;
+
+}
+
+else{
+
+let constante = Number(termino);
+
+let resultado = constante + "x";
+
+resultadoFinal.push(resultado);
+
+pasos += `
+<div class="paso">
+<b>Paso ${i+1}</b><br><br>
+
+∫ ${constante} dx<br><br>
+
+Resultado:
+<b>${resultado}</b>
+</div>
+`;
+
+}
+
+});
+
+let resultado = resultadoFinal.join(" + ");
+
+resultado = resultado
+.replace(/\+\s-/g," - ");
+
+pasos += `
+<hr>
+
+<h2>Resultado Final</h2>
+
+<h3>
+∫f(x)dx = ${resultado} + C
+</h3>
+`;
+
+document.getElementById("salida").innerHTML =
+pasos;
+
+}
+
+</script>
+
+</body>
+</html>
